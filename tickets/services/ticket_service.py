@@ -3,9 +3,9 @@ from django.contrib.auth import get_user_model
 from django.db import transaction
 from tickets.models import Ticket
 from tickets.repositories.ticket_repository import TicketRepository
+from notifications.services import notify
 
 User = get_user_model()
-
 
 @transaction.atomic
 def create_ticket(customer, title, description, priority="MEDIUM"):
@@ -66,11 +66,24 @@ def assign_ticket(ticket_id, agent_id, actor):
     if agent is None:
         raise ValueError("Active support agent not found.")
 
+    previous_agent_id = ticket.assigned_agent_id
+
     changes = {"assigned_agent": agent}
     if ticket.status == Ticket.Status.OPEN:
         changes["status"] = Ticket.Status.IN_PROGRESS
 
-    return TicketRepository.update(ticket, **changes)
+    updated = TicketRepository.update(ticket, **changes)
+
+    if previous_agent_id != agent.id:  # no message if nothing changed
+        title = updated.title[:60]
+        notify(agent, f'New ticket assigned to you: "{title}"', updated)
+        notify(
+            updated.customer,
+            f'Your request "{title}" was assigned to {agent.username}.',
+            updated,
+        )
+
+    return updated
 
 def update_ticket(ticket_id, actor, data):
     """Apply a partial update. What can change depends on the actor's role."""
@@ -110,7 +123,31 @@ def update_ticket(ticket_id, actor, data):
     if not changes:
         raise ValueError("Nothing to update.")
 
-    return TicketRepository.update(ticket, **changes)
+    old_status = ticket.status
+    updated = TicketRepository.update(ticket, **changes)
+
+    if "status" in changes and changes["status"] != old_status:
+        title = updated.title[:60]
+        label = updated.get_status_display()
+
+        # Customer
+        if updated.customer_id != actor.id:
+            notify(updated.customer, f'Your request "{title}" is now {label}.', updated)
+
+        # Assigned agent, when someone else changed it (e.g. a manager reopened it)
+        agent = updated.assigned_agent
+        if agent and agent.id != actor.id:
+            notify(agent, f'{actor.username} changed "{title}" to {label}.', updated)
+
+        # Managers, when an agent resolves a ticket
+        if updated.status == Ticket.Status.RESOLVED and actor.role == User.Role.AGENT:
+            for manager in User.objects.filter(role=User.Role.MANAGER, is_active=True):
+                notify(
+                    manager,
+                    f'{actor.username} resolved "{title}". Please review.',
+                    updated,
+                )
+    return updated
 
 def get_ticket_stats(actor):
     if actor.role not in (User.Role.MANAGER, User.Role.ADMIN):

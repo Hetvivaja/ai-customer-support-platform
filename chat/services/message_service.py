@@ -1,5 +1,5 @@
 from django.db import transaction
-
+from notifications.services import notify
 from chat.models import Message
 from chat.repositories.message_repository import MessageRepository
 from tickets.models import Ticket
@@ -18,13 +18,27 @@ def send_message(ticket_id, sender, content):
     if ticket.status in [Ticket.Status.RESOLVED, Ticket.Status.CLOSED]:
         raise ValueError("Cannot message on a closed or resolved ticket.")
 
-    return MessageRepository.create(
+    message = MessageRepository.create(
         ticket=ticket,
         sender=sender,
         content=content,
         channel=Message.Channel.SUPPORT,
     )
 
+    title = ticket.title[:60]
+    if sender.id == ticket.customer_id:
+        notify(
+            ticket.assigned_agent,
+            f'{sender.username} replied on "{title}".',
+            ticket,
+        )
+    else:
+        notify(
+            ticket.customer,
+            f'New reply from support on "{title}".',
+            ticket,
+        )
+    return message
 
 def get_ticket_messages(ticket_id, user, channel=Message.Channel.SUPPORT):
     ticket = get_ticket_for_user(ticket_id, user)  # ValueError if not visible

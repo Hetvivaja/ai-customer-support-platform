@@ -6,6 +6,7 @@ import {
   getAgents,
   getTicketStats,
   getTickets,
+  updateTicket,
 } from "../../services/ticketService";
 
 const STATUS_LABELS = {
@@ -14,7 +15,6 @@ const STATUS_LABELS = {
   RESOLVED: "Resolved",
   CLOSED: "Closed",
 };
-
 const PRIORITY_LABELS = {
   LOW: "Low",
   MEDIUM: "Medium",
@@ -55,6 +55,8 @@ function ManagerDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [assigningId, setAssigningId] = useState(null);
+  const [reviewId, setReviewId] = useState(null);
+  const [priorityId, setPriorityId] = useState(null);
   const [actionError, setActionError] = useState("");
 
   const load = useCallback(async () => {
@@ -94,10 +96,41 @@ function ManagerDashboard() {
     }
   }
 
+  async function review(ticketId, status) {
+    setReviewId(ticketId);
+    setActionError("");
+
+    try {
+      await updateTicket(ticketId, { status });
+      await load(); // refresh cards, bars and lists
+    } catch (err) {
+      setActionError(err.message || "Could not update the ticket.");
+    } finally {
+      setReviewId(null);
+    }
+  }
+
+  async function changePriority(ticketId, priority) {
+    setPriorityId(ticketId);
+    setActionError("");
+
+    try {
+      const updated = await updateTicket(ticketId, { priority });
+      setTickets((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+      const fresh = await getTicketStats(); // keep the priority bars in sync
+      setStats(fresh);
+    } catch (err) {
+      setActionError(err.message || "Could not change the priority.");
+    } finally {
+      setPriorityId(null);
+    }
+  }
+
   const unassigned = tickets.filter(
     (t) =>
       !t.assigned_agent && !["RESOLVED", "CLOSED"].includes(t.status)
   );
+  const resolved = tickets.filter((t) => t.status === "RESOLVED");
   const recent = tickets.slice(0, 8);
   const show = (value) => (loading ? "..." : value ?? 0);
 
@@ -129,7 +162,43 @@ function ManagerDashboard() {
           <h2>{show(stats?.by_status?.IN_PROGRESS)}</h2>
         </div>
       </section>
+      
+    
+      {resolved.length > 0 && (
+        <section className="mg-panel">
+          <h3>Resolved: needs your review ({resolved.length})</h3>
 
+          {resolved.map((ticket) => (
+            <div className="mg-row" key={ticket.id}>
+              <div
+                className="mg-row-main"
+                onClick={() => navigate(`/tickets/${ticket.id}`)}
+              >
+                <strong>{ticket.title}</strong>
+                <small>
+                  {ticket.customer_name} · Resolved by{" "}
+                  {ticket.assigned_agent_name || "an agent"}
+                </small>
+              </div>
+
+              <button
+                className="mg-btn mg-btn-outline"
+                disabled={reviewId === ticket.id}
+                onClick={() => review(ticket.id, "IN_PROGRESS")}
+              >
+                Reopen
+              </button>
+              <button
+                className="mg-btn mg-btn-primary"
+                disabled={reviewId === ticket.id}
+                onClick={() => review(ticket.id, "CLOSED")}
+              >
+                Close ticket
+              </button>
+            </div>
+          ))}
+        </section>
+      )}
       <section className="mg-two">
         <BarList
           title="Tickets by status"
@@ -236,9 +305,24 @@ function ManagerDashboard() {
               </small>
             </div>
 
-            <span className={`mg-badge mg-priority-${ticket.priority}`}>
-              {ticket.priority}
-            </span>
+                        {ticket.status === "CLOSED" ? (
+              <span className={`mg-badge mg-priority-${ticket.priority}`}>
+                {ticket.priority}
+              </span>
+            ) : (
+              <select
+                className="mg-priority-select"
+                value={ticket.priority}
+                disabled={priorityId === ticket.id}
+                onChange={(e) => changePriority(ticket.id, e.target.value)}
+                aria-label="Priority"
+              >
+                <option value="LOW">Low</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="HIGH">High</option>
+                <option value="URGENT">Urgent</option>
+              </select>
+            )}
             <span className={`mg-badge mg-status-${ticket.status}`}>
               {ticket.status.replace("_", " ")}
             </span>

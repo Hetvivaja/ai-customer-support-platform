@@ -1,6 +1,7 @@
 import { Outlet } from "react-router-dom";
 import { logout } from "../services/api";
 import { getStoredUser } from "../services/authService";
+import NotificationBell from "../components/NotificationBell";
 import "../styles/layouts/Layouts.css";
 
 const ROLE_LABEL = {
@@ -16,16 +17,34 @@ function StaffLayout() {
   return (
     <div className="sl-shell">
       <header className="sl-topbar">
-        <strong className="sl-brand">AI Support</strong>
+        <div className="sl-topbar-inner">
+          <strong className="sl-brand">
+            <span className="sl-logo">AI</span> Support
+          </strong>
 
-        <div className="sl-user">
-          <span className="sl-role">{ROLE_LABEL[role] || role}</span>
-          {user && <span>{user.username}</span>}
-          <button onClick={logout}>Logout</button>
+          <div className="sl-user">
+            <NotificationBell />
+
+            <div className="sl-person">
+              <span className="sl-avatar">
+                {(user?.username || "?").charAt(0).toUpperCase()}
+              </span>
+              <div className="sl-person-text">
+                <span className="sl-name">{user?.username}</span>
+                <small>{ROLE_LABEL[role] || role}</small>
+              </div>
+            </div>
+
+            <button type="button" className="sl-logout" onClick={logout}>
+              Logout
+            </button>
+          </div>
         </div>
       </header>
 
-      <Outlet />
+      <main className="sl-content">
+        <Outlet />
+      </main>
     </div>
   );
 }

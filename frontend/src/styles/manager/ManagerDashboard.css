@@ -220,6 +220,36 @@ span.mg-priority-URGENT { background: #fee2e2; color: #b91c1c; }
   letter-spacing: 0.5px;
 }
 
+.mg-btn {
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.mg-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.mg-btn-primary {
+  border: 1px solid #2563eb;
+  background: #2563eb;
+  color: white;
+}
+
+.mg-btn-outline {
+  border: 1px solid #cbd5e1;
+  background: white;
+  color: #334155;
+}
+
+.mg-row select.mg-priority-select {
+  min-width: 110px;
+}
+
 @media (max-width: 900px) {
   .mg-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -1,5 +1,4 @@
 /* ---------- Customer layout ---------- */
-
 .cl-shell {
   display: flex;
   min-height: 100vh;
@@ -120,58 +119,6 @@
   flex: 1;
   min-width: 0;
 }
-
-/* ---------- Staff layout ---------- */
-
-.sl-shell {
-  min-height: 100vh;
-  background: #f1f5f9;
-}
-
-.sl-topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 14px 30px;
-  background: #172554;
-  color: white;
-}
-
-.sl-brand {
-  font-size: 18px;
-}
-
-.sl-user {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  font-size: 14px;
-}
-
-.sl-role {
-  padding: 4px 10px;
-  border-radius: 20px;
-  background: #2563eb;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.sl-user button {
-  padding: 8px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 8px;
-  background: transparent;
-  color: white;
-  cursor: pointer;
-}
-
-.sl-user button:hover {
-  background: rgba(255, 255, 255, 0.1);
-}
-
-/* ---------- Responsive ---------- */
-
 @media (max-width: 700px) {
   .cl-sidebar {
     width: 150px;
@@ -183,7 +130,6 @@
     padding: 12px 16px;
   }
 }
-
 /* Must stay LAST so the collapsed state beats the phone width above */
 .cl-sidebar.cl-sidebar-collapsed {
   width: 64px;
@@ -194,4 +140,118 @@
 .cl-sidebar.cl-sidebar-collapsed .cl-sidebar-head {
   justify-content: center;
   margin-left: 0;
+}
+
+/* ---------- Staff layout ---------- */
+.sl-shell {
+  min-height: 100vh;
+  background: #f1f5f9;
+}
+
+.sl-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  border-bottom: 1px solid #e2e8f0;
+  background: white;
+  color: #1e293b;
+}
+
+.sl-topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 12px 24px;
+}
+
+.sl-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+}
+
+.sl-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: #2563eb;
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.sl-user {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.sl-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sl-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #e0e7ff;
+  color: #3730a3;
+  font-weight: 700;
+}
+
+.sl-person-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.sl-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sl-person-text small {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.sl-logout {
+  padding: 8px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: white;
+  color: #334155;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.sl-logout:hover {
+  background: #f1f5f9;
+}
+
+.sl-content {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+@media (max-width: 600px) {
+  .sl-person-text {
+    display: none;
+  }
+
+  .sl-topbar-inner {
+    padding: 10px 14px;
+  }
 }
