@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     'tickets',
     'chat',
     'notifications',
+    'knowledge',
 ]
 
 MIDDLEWARE = [

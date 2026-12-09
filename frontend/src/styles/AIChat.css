@@ -551,6 +551,38 @@
   text-align: center;
 }
 
+/* Must stay LAST so the closed state beats the fixed phone widths above */
+.ai-chat-layout .ai-chat-sidebar.ai-chat-sidebar-closed {
+  width: 0;
+  min-width: 0;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.message-sources {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.message-sources button {
+  padding: 4px 10px;
+  border: 1px solid #c7d2fe;
+  border-radius: 20px;
+  background: #eef2ff;
+  color: #3730a3;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.message-sources button:hover {
+  background: #e0e7ff;
+}
+
 /* RESPONSIVE */
 
 @media (max-width: 700px) {
@@ -616,10 +648,4 @@
   }
 }
 
-/* Must stay LAST so the closed state beats the fixed phone widths above */
-.ai-chat-layout .ai-chat-sidebar.ai-chat-sidebar-closed {
-  width: 0;
-  min-width: 0;
-  padding-left: 0;
-  padding-right: 0;
-}
+

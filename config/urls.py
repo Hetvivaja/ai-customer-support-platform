@@ -23,4 +23,5 @@ urlpatterns = [
     path("api/tickets/", include("tickets.api_urls")),
     path("api/chat/", include("chat.api_urls")),
     path("api/notifications/", include("notifications.api_urls")),
+    path("api/knowledge/", include("knowledge.api_urls")),
 ]

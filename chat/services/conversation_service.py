@@ -7,6 +7,7 @@ from chat.repositories.message_repository import MessageRepository
 from chat.services.ai_chat_service import AIServiceError
 from chat.services.gemini_service import ask_gemini
 from tickets.services.ticket_service import get_ticket_for_user
+from knowledge.services import find_relevant_articles,knowledge_prompt
 
 logger = logging.getLogger(__name__)
 
@@ -122,16 +123,23 @@ def ask_in_conversation(conversation_id, user, question):
     while history and history[0]["role"] == "assistant":
         history.pop(0)  # Gemini needs the conversation to start with the user
 
+    # Company help articles that match this question
+    articles = find_relevant_articles(question)
+    base_prompt = _ticket_prompt(ticket) if ticket else _general_prompt()
+    system_prompt = base_prompt + knowledge_prompt(articles)
+
     # Call Gemini outside a database transaction (it can take seconds).
     try:
         answer = ask_gemini(
             question,
             history=history,
-            system_instruction=_ticket_prompt(ticket) if ticket else _general_prompt(),
+            system_instruction=system_prompt,
         )
     except Exception as error:
         logger.error("Gemini error: %s: %s", type(error).__name__, error)
         raise AIServiceError("AI service is temporarily unavailable.")
+
+    sources = [{"id": a.id, "title": a.title} for a in articles]
 
     with transaction.atomic():
         ConversationMessage.objects.create(
@@ -143,6 +151,7 @@ def ask_in_conversation(conversation_id, user, question):
             conversation=conversation,
             role=ConversationMessage.Role.ASSISTANT,
             content=answer,
+            sources=sources,
         )
 
         if conversation.title == DEFAULT_TITLE:

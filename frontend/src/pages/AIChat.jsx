@@ -426,6 +426,20 @@ function AIChat() {
                     <div className="message-content">
                       <strong>{m.role === "USER" ? "You" : "AI Assistant"}</strong>
                       <p>{m.content}</p>
+                      {m.sources?.length > 0 && (
+                        <div className="message-sources">
+                          <span>Related help articles:</span>
+                          {m.sources.map((s) => (
+                            <button
+                              key={s.id}
+                              type="button"
+                              onClick={() => navigate(`/help?article=${s.id}`)}
+                            >
+                              {s.title}
+                            </button>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   </div>
                 ))}

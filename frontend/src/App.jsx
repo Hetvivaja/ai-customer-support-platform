@@ -14,6 +14,8 @@ import AdminDashboard from "./pages/admin/AdminDashboard";
 
 import CustomerLayout from "./layouts/CustomerLayout";
 import StaffLayout from "./layouts/StaffLayout";
+import FAQ from "./pages/customer/FAQ";
+import KnowledgeManager from "./pages/manager/KnowledgeManager";
 
 const DASHBOARD = {
   CUSTOMER: "/dashboard",
@@ -63,6 +65,7 @@ export default function App() {
           <Route path="/dashboard" element={guard(["CUSTOMER"], <CustomerDashboard />)} />
           <Route path="/my-tickets" element={guard(["CUSTOMER"], <MyTickets />)} />
           <Route path="/profile" element={guard(["CUSTOMER"], <Profile />)} />
+          <Route path="/help" element={<FAQ />} />
           <Route path="/ai-chat/:conversationId?" element={guard(["CUSTOMER"], <AIChat />)} /> {/* This is fullscreen AI Layout */}
         </Route>
         {/* Shared ticket page */}
@@ -85,6 +88,7 @@ export default function App() {
           <Route path="/agent-dashboard" element={guard(["AGENT"], <AgentDashboard />)} />
           <Route path="/manager-dashboard" element={guard(["MANAGER"], <ManagerDashboard />)} />
           <Route path="/admin-dashboard" element={guard(["ADMIN"], <AdminDashboard />)} />
+          <Route path="/knowledge" element={guard(["MANAGER", "ADMIN"], <KnowledgeManager />)} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

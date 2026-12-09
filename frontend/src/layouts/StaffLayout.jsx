@@ -1,4 +1,5 @@
-import { Outlet } from "react-router-dom";
+import { NavLink, Outlet } from "react-router-dom";
+import { DASHBOARD } from "../services/authService";
 import { logout } from "../services/api";
 import { getStoredUser } from "../services/authService";
 import NotificationBell from "../components/NotificationBell";
@@ -20,6 +21,22 @@ function StaffLayout() {
         <div className="sl-topbar-inner">
           <strong className="sl-brand">
             <span className="sl-logo">AI</span> Support
+            <nav className="sl-nav">
+                <NavLink
+                  to={DASHBOARD[role] || "/"}
+                  className={({ isActive }) => `sl-link ${isActive ? "sl-link-active" : ""}`}
+                >
+                  Dashboard
+                </NavLink>
+                {(role === "MANAGER" || role === "ADMIN") && (
+                  <NavLink
+                    to="/knowledge"
+                    className={({ isActive }) => `sl-link ${isActive ? "sl-link-active" : ""}`}
+                  >
+                    Knowledge base
+                  </NavLink>
+                )}
+            </nav>
           </strong>
 
           <div className="sl-user">

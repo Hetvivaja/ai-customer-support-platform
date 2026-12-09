@@ -246,6 +246,31 @@
   margin: 0 auto;
 }
 
+.sl-nav {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  margin-left: 24px;
+}
+
+.sl-link {
+  padding: 8px 14px;
+  border-radius: 8px;
+  color: #475569;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sl-link:hover {
+  background: #f1f5f9;
+}
+
+.sl-link-active {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
 @media (max-width: 600px) {
   .sl-person-text {
     display: none;

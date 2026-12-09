@@ -41,5 +41,5 @@ class ConversationSerializer(serializers.ModelSerializer):
 class ConversationMessageSerializer(serializers.ModelSerializer):
     class Meta:
         model = ConversationMessage
-        fields = ["id", "role", "content", "created_at"]
+        fields = ["id", "role", "content","sources", "created_at"]
         read_only_fields = fields

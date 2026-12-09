@@ -45,6 +45,13 @@ const ICONS = {
       <path d="M4 21a8 8 0 0 1 16 0" />
     </svg>
   ),
+  help: (
+    <svg {...ICON_PROPS}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1 1-1.1 1.8" />
+      <line x1="12" y1="17" x2="12" y2="17.01" />
+    </svg>
+  ),
 };
 
 const LINKS = [
@@ -52,6 +59,7 @@ const LINKS = [
   { to: "/my-tickets", label: "My Tickets", icon: "tickets" },
   { to: "/ai-chat", label: "AI Chat", icon: "chat" },
   { to: "/profile", label: "Profile", icon: "profile" },
+  { to: "/help", label: "Help Center", icon: "help" },
 ];
 
 function CustomerLayout() {
