@@ -6,6 +6,7 @@ import {
   askConversation,
   createConversation,
   deleteConversation,
+  escalateConversation,
   getConversation,
   getConversations,
 } from "../services/chatService";
@@ -30,6 +31,9 @@ function AIChat() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
 
+  const [escalating, setEscalating] = useState(false);
+  const [notice, setNotice] = useState(null); // { text, ticketId }
+  
   const [sidebarOpen, setSidebarOpen] = useState(() => {
     try {
       const saved = localStorage.getItem("ai_sidebar_open");
@@ -172,6 +176,36 @@ function AIChat() {
       if (String(conversation.id) === conversationId) startNewChat();
     } catch (err) {
       setError(err.message);
+    }
+  }
+
+  async function escalate() {
+    if (!active || escalating) return;
+    if (
+      !window.confirm(
+        "Create a support request from this chat?\nA short summary will be sent to the support team."
+      )
+    ) {
+      return;
+    }
+
+    setEscalating(true);
+    setError("");
+
+    try {
+      const data = await escalateConversation(active.id);
+      setActive(data.conversation);
+      setConversations((prev) =>
+        prev.map((c) => (c.id === data.conversation.id ? data.conversation : c))
+      );
+      setNotice({
+        text: "Support request created. Our team will reply soon.",
+        ticketId: data.ticket.id,
+      });
+    } catch (err) {
+      setError(err.message || "Could not create the support request.");
+    } finally {
+      setEscalating(false);
     }
   }
 
@@ -458,6 +492,25 @@ function AIChat() {
             </div>
           )}
 
+          {notice && (
+            <div className="chat-notice">
+              <span>{notice.text}</span>
+              <button type="button" onClick={() => navigate(`/tickets/${notice.ticketId}`)}>
+                View request
+              </button>
+            </div>
+          )}
+
+          {inChat && active && !active.ticket && messages.length > 0 && !sending && (
+            <button
+              type="button"
+              className="escalate-btn"
+              onClick={escalate}
+              disabled={escalating}
+            >
+              {escalating ? "Creating request..." : "👤 Talk to a person"}
+            </button>
+          )}
           {error && <div className="chat-error">{error}</div>}
 
           {inChat && (

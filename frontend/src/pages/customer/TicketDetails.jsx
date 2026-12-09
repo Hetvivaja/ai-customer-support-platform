@@ -38,7 +38,7 @@ function TicketDetails() {
       {!loading && !error && ticket && (
         <div className="ticket-details-card">
           <h2>{ticket.title}</h2>
-          <p className="ticket-details-id">Ticket #{ticket.id}</p>
+          {/* <p className="ticket-details-id">Ticket #{ticket.id}</p> */}
 
           <div className="ticket-details-field">
             <strong>Description</strong>

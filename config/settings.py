@@ -155,6 +155,7 @@ REST_FRAMEWORK = {
         "ai_ticket": "30/min",
         "register": "10/hour",
         "password_change": "5/min",
+        "escalate": "10/hour",
     },
 }
 

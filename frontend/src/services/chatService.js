@@ -33,3 +33,6 @@ export const askConversation = (id, question) =>
     method: "POST",
     body: { question },
   });
+
+export const escalateConversation = (id) =>
+  apiRequest(`/chat/conversations/${id}/escalate/`, { method: "POST" });

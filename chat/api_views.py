@@ -194,3 +194,28 @@ class ConversationMessageView(APIView):
             "conversation": ConversationSerializer(conversation).data,
             "message": ConversationMessageSerializer(answer).data,
         })
+
+class ConversationEscalateView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "escalate"
+
+    def post(self, request, conversation_id):
+        try:
+            conversation, ticket = conversation_service.escalate_conversation(
+                conversation_id, request.user
+            )
+        except LookupError as error:
+            raise NotFound(str(error))
+        except PermissionError as error:
+            raise PermissionDenied(str(error))
+        except ValueError as error:
+            raise ValidationError(str(error))
+
+        return Response(
+            {
+                "conversation": ConversationSerializer(conversation).data,
+                "ticket": {"id": ticket.id, "title": ticket.title},
+            },
+            status=status.HTTP_201_CREATED,
+        )
