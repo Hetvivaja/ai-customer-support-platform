@@ -27,3 +27,6 @@ export const getAIPriority = (id) =>
 export const getAgents = () => apiRequest("/auth/agents/");
 
 export const getTicketStats = () => apiRequest("/tickets/stats/");
+
+export const getAIReply = (id) =>
+  apiRequest(`/tickets/${id}/ai-reply/`, { method: "POST" });

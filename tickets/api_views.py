@@ -9,6 +9,7 @@ from tickets.serializers import TicketSerializer
 from tickets.services.ticket_ai_service import (
     generate_ticket_summary,
     suggest_ticket_priority,
+    suggest_ticket_reply
 )
 from tickets.services.ticket_service import (
     assign_ticket,
@@ -132,3 +133,20 @@ class TicketStatsView(APIView):
             return Response(get_ticket_stats(request.user))
         except PermissionError as error:
             raise PermissionDenied(str(error))
+
+class TicketAIReplyView(APIView):
+    permission_classes = [IsStaffRole]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "ai_ticket"
+
+    def post(self, request, pk):
+        try:
+            reply = suggest_ticket_reply(pk, request.user)
+        except (ValueError, PermissionError) as error:
+            raise _to_api_error(error)
+        except AIServiceError as error:
+            return Response(
+                {"error": str(error)}, status=status.HTTP_502_BAD_GATEWAY
+            )
+
+        return Response({"reply": reply})

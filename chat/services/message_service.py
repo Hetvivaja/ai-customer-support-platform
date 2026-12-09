@@ -35,7 +35,7 @@ def send_message(ticket_id, sender, content):
     else:
         notify(
             ticket.customer,
-            f'New reply from support on "{title}".',
+            f'{sender.username} replied to your request "{title}".',
             ticket,
         )
     return message

@@ -7,7 +7,7 @@ import {
   markRead,
 } from "../services/notificationService";
 
-const POLL_MS = 30000;
+const POLL_MS = 15000;
 
 function timeAgo(value) {
   const seconds = Math.max(0, (Date.now() - new Date(value).getTime()) / 1000);
@@ -41,7 +41,13 @@ function NotificationBell() {
     const timer = setInterval(() => {
       if (!document.hidden) load();
     }, POLL_MS);
-    return () => clearInterval(timer);
+    const onFocus = () => load();
+    window.addEventListener("focus", onFocus);
+
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", onFocus);
+    };
   }, [load]);
 
   // Close when clicking outside or pressing Escape.

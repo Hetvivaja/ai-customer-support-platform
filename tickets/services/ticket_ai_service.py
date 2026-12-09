@@ -8,6 +8,7 @@ from chat.services.gemini_service import ask_gemini
 from tickets.models import Ticket
 from tickets.repositories.ticket_repository import TicketRepository
 from tickets.services.ticket_service import STAFF_ROLES, get_ticket_for_user
+from knowledge.services import find_relevant_articles, knowledge_prompt
 
 logger = logging.getLogger(__name__)
 
@@ -90,3 +91,25 @@ def suggest_ticket_priority(ticket_id, actor):
 
     ticket = TicketRepository.update(ticket, ai_suggested_priority=priority)
     return ticket, reason
+
+def suggest_ticket_reply(ticket_id, actor):
+    """Draft a reply for the agent to edit. Nothing is saved or sent."""
+    ticket = _load_ticket(ticket_id, actor)
+
+    if ticket.status in [Ticket.Status.RESOLVED, Ticket.Status.CLOSED]:
+        raise ValueError("This ticket is resolved or closed.")
+
+    articles = find_relevant_articles(f"{ticket.title} {ticket.description}")
+
+    instruction = (
+        "You help a support agent. Write a reply from the support team to "
+        "the customer's latest message, using the ticket and conversation "
+        "below. Be polite, clear and concise (at most 120 words). Answer "
+        "only what is supported by the ticket or the help articles. Do not "
+        "invent policies, prices, deadlines or promises; if information is "
+        "missing, ask the customer one clear question. Plain text only, no "
+        "subject line, no signature."
+        + knowledge_prompt(articles)
+    )
+
+    return _ask(instruction, _ticket_text(ticket)).strip()

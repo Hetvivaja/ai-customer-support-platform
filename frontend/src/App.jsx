@@ -11,6 +11,7 @@ import AIChat from "./pages/AIChat";
 import AgentDashboard from "./pages/agent/AgentDashboard";
 import ManagerDashboard from "./pages/manager/ManagerDashboard";
 import AdminDashboard from "./pages/admin/AdminDashboard";
+import StaffTicketPage from "./pages/agent/StaffTicketPage";
 
 import CustomerLayout from "./layouts/CustomerLayout";
 import StaffLayout from "./layouts/StaffLayout";
@@ -45,6 +46,11 @@ function RoleLayout() {
   return role === "CUSTOMER" ? <CustomerLayout /> : <StaffLayout />;
 }
 
+function TicketRoute() {
+  const role = localStorage.getItem("user_role");
+  return role === "CUSTOMER" ? <TicketDetails /> : <StaffTicketPage />;
+}
+
 const guard = (roles, el) => <ProtectedRoute allow={roles}>{el}</ProtectedRoute>;
 
 export default function App() {
@@ -74,7 +80,7 @@ export default function App() {
             <ProtectedRoute allow={["CUSTOMER", "AGENT", "MANAGER", "ADMIN"]}>
               <RoleLayout />
             </ProtectedRoute>}>
-            <Route path="/tickets/:id" element={<TicketDetails />} />
+            <Route path="/tickets/:id" element={<TicketRoute />} />
         </Route>
 
          {/* Staff pages share the top bar layout */}
